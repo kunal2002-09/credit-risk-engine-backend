@@ -27,6 +27,18 @@ export type ScoreResponse = {
   computedAt: string;
 };
 
+export type ApplicationSummary = {
+  id: string;
+  status: string;
+  createdAt: string;
+};
+
+export type ApplicationListResponse = {
+  items: ApplicationSummary[];
+};
+
+export type DeleteApplicationResponse = { deleted: true };
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const USER_HEADER = { 'x-user-id': '11111111-1111-1111-1111-111111111111' };
 
@@ -44,6 +56,25 @@ export const createApplication = async (): Promise<CreateApplicationResponse> =>
     method: 'POST',
     headers: {
       // 'content-type': 'application/json',
+      ...USER_HEADER,
+    },
+  });
+  return handleResponse(res);
+};
+
+export const getApplications = async (): Promise<ApplicationListResponse> => {
+  const res = await fetch(`${API_BASE}/v1/applications`, {
+    headers: {
+      ...USER_HEADER,
+    },
+  });
+  return handleResponse(res);
+};
+
+export const deleteApplication = async (applicationId: string): Promise<DeleteApplicationResponse> => {
+  const res = await fetch(`${API_BASE}/v1/applications/${applicationId}`, {
+    method: 'DELETE',
+    headers: {
       ...USER_HEADER,
     },
   });

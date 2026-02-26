@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   BankSnapshotRequest,
@@ -26,6 +26,30 @@ const initialBureau: BureauSnapshotRequest = {
   utilizationPct: 0,
 };
 
+const randInt = (min: number, max: number): number =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
+const randFloat = (min: number, max: number, decimals = 2): number => {
+  const factor = 10 ** decimals;
+  return Math.round((Math.random() * (max - min) + min) * factor) / factor;
+};
+
+const randomBankSnapshot = (): BankSnapshotRequest => ({
+  monthlyIncome: randInt(4000, 12000),
+  incomeVariancePct: randInt(5, 30),
+  monthlyEMI: randInt(500, 4000),
+  avgBalance: randInt(500, 8000),
+  bouncedPaymentsLast90d: randInt(0, 3),
+  txnVelocityLast24h: randInt(0, 40),
+});
+
+const randomBureauSnapshot = (): BureauSnapshotRequest => ({
+  bureauScore: randInt(520, 820),
+  delinquenciesLast12m: randInt(0, 4),
+  creditHistoryMonths: randInt(6, 120),
+  utilizationPct: randFloat(5, 95, 1),
+});
+
 const ApplicationPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -48,7 +72,10 @@ const ApplicationPage = () => {
   }, [applicationId, navigate]);
 
   const updateNumber =
-    <T extends object>(setter: (v: T) => void, key: keyof T) =>
+    <T extends Record<string, number>>(
+      setter: Dispatch<SetStateAction<T>>,
+      key: keyof T,
+    ) =>
     (e: ChangeEvent<HTMLInputElement>) => {
       setter((prev) => ({ ...prev, [key]: Number(e.target.value) }));
     };
@@ -139,9 +166,19 @@ const ApplicationPage = () => {
                 />
               </label>
             ))}
-            <button className="button" onClick={() => handleSubmit('bank')} disabled={bankLoading}>
-              {bankLoading ? 'Submitting...' : 'Submit Bank Snapshot'}
-            </button>
+            <div className="actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setBankForm(randomBankSnapshot())}
+                disabled={bankLoading}
+              >
+                Random data
+              </button>
+              <button className="button" onClick={() => handleSubmit('bank')} disabled={bankLoading}>
+                {bankLoading ? 'Submitting...' : 'Submit Bank Snapshot'}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -168,9 +205,19 @@ const ApplicationPage = () => {
                 />
               </label>
             ))}
-            <button className="button" onClick={() => handleSubmit('bureau')} disabled={bureauLoading}>
-              {bureauLoading ? 'Submitting...' : 'Submit Bureau Snapshot'}
-            </button>
+            <div className="actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setBureauForm(randomBureauSnapshot())}
+                disabled={bureauLoading}
+              >
+                Random data
+              </button>
+              <button className="button" onClick={() => handleSubmit('bureau')} disabled={bureauLoading}>
+                {bureauLoading ? 'Submitting...' : 'Submit Bureau Snapshot'}
+              </button>
+            </div>
           </div>
         </div>
       </div>

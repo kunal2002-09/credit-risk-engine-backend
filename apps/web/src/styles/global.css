@@ -202,3 +202,37 @@ button {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mono {
+  font-family: 'SFMono-Regular', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 13px;
+}
+
+.button.danger {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  background: #fff5f5;
+  box-shadow: none;
+}
