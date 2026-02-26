@@ -5,6 +5,7 @@ import postgresPlugin from './plugins/postgres';
 import redisPlugin from './plugins/redis';
 import queuePlugin from './plugins/queue';
 import { registerApplicationRoutes } from './routes/applications';
+import cors from '@fastify/cors';
 
 const buildServer = () => {
   const app = fastify({ logger: true });
@@ -21,6 +22,11 @@ const buildServer = () => {
   app.register(postgresPlugin);
   app.register(redisPlugin);
   app.register(queuePlugin);
+  app.register(cors, {
+    origin: [/^http:\/\/localhost(?::\d+)?$/],
+    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['content-type', 'x-user-id'],
+  });
 
   app.get('/health', async () => ({ status: 'ok' }));
 

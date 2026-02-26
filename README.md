@@ -45,8 +45,16 @@ sequenceDiagram
 3. Run migrations: `npm run migrate`
 4. Start API: `npm run dev:api`
 5. Start worker: `npm run dev:worker`
+6. Start frontend: `npm run dev:web`
 
 Create a `.env` at repo root (see `.env.example`).
+
+## Frontend
+- Tech: React + Vite + TypeScript, plain CSS modules.
+- Env: `apps/web/.env.example` (`VITE_API_BASE_URL`, defaults to `http://localhost:3000`).
+- Dev header: frontend sends `x-user-id: 11111111-1111-1111-1111-111111111111` for local testing.
+- Run: `npm run dev:web` then open `http://localhost:5173`.
+- Flow: create application → submit bank & bureau snapshots → watch score auto-refresh in the dashboard.
 
 ## Example Requests
 ```bash
@@ -101,6 +109,10 @@ credit-risk-engine/
 - Idempotency keys on write endpoints
 - Audit logs for data changes
 - Metrics/observability (traces, RED/USE dashboards)
+
+## Screenshots
+- Home
+- Application dashboard with snapshots and score
 
 ## Code Quality
 - Strict TypeScript, no `any`

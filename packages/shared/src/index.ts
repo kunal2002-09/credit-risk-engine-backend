@@ -2,15 +2,18 @@ import { z } from 'zod';
 
 export const BankSnapshotSchema = z.object({
   monthlyIncome: z.number().positive(),
-  monthlyDebt: z.number().min(0),
-  delinquencies: z.number().int().min(0),
-  employmentMonths: z.number().int().min(0),
+  incomeVariancePct: z.number().min(0),
+  monthlyEMI: z.number().min(0),
+  avgBalance: z.number().min(0),
+  bouncedPaymentsLast90d: z.number().int().min(0),
+  txnVelocityLast24h: z.number().min(0),
 });
 
 export const BureauSnapshotSchema = z.object({
-  creditScore: z.number().min(300).max(900),
-  inquiries: z.number().int().min(0),
-  publicRecords: z.number().int().min(0),
+  bureauScore: z.number().min(300).max(900),
+  delinquenciesLast12m: z.number().int().min(0),
+  creditHistoryMonths: z.number().int().min(0),
+  utilizationPct: z.number().min(0).max(100),
 });
 
 export type BankSnapshot = z.infer<typeof BankSnapshotSchema>;
@@ -41,19 +44,30 @@ export const computeScore = ({ bankSnapshot, bureauSnapshot }: ScoreInput): Scor
   const reasons: string[] = [];
 
   if (bureauSnapshot) {
-    const bureauDelta = bureauSnapshot.creditScore - 650;
-    score += Math.round(bureauDelta * 0.3);
+    const bureauDelta = bureauSnapshot.bureauScore - 650;
+    score += Math.round(bureauDelta * 0.35);
 
-    if (bureauSnapshot.inquiries > 3) {
-      const inquiryPenalty = (bureauSnapshot.inquiries - 3) * 15;
-      score -= inquiryPenalty;
-      reasons.push('High recent credit inquiries');
+    if (bureauSnapshot.delinquenciesLast12m > 0) {
+      const delinqPenalty = Math.min(bureauSnapshot.delinquenciesLast12m * 30, 150);
+      score -= delinqPenalty;
+      reasons.push('Recent delinquencies on bureau');
     }
 
-    if (bureauSnapshot.publicRecords > 0) {
-      const publicRecordPenalty = bureauSnapshot.publicRecords * 40;
-      score -= publicRecordPenalty;
-      reasons.push('Derogatory public records');
+    if (bureauSnapshot.creditHistoryMonths < 12) {
+      score -= 50;
+      reasons.push('Thin credit history');
+    } else if (bureauSnapshot.creditHistoryMonths < 24) {
+      score -= 25;
+    }
+
+    if (bureauSnapshot.utilizationPct > 75) {
+      score -= 60;
+      reasons.push('High credit utilization');
+    } else if (bureauSnapshot.utilizationPct > 50) {
+      score -= 30;
+      reasons.push('Elevated credit utilization');
+    } else if (bureauSnapshot.utilizationPct < 20) {
+      score += 10;
     }
   } else {
     reasons.push('Missing bureau data');
@@ -61,9 +75,8 @@ export const computeScore = ({ bankSnapshot, bureauSnapshot }: ScoreInput): Scor
   }
 
   if (bankSnapshot) {
-    const { monthlyDebt, monthlyIncome } = bankSnapshot;
-    const dti = monthlyIncome === 0 ? 1 : monthlyDebt / monthlyIncome;
-
+    const monthlyIncome = bankSnapshot.monthlyIncome;
+    const dti = monthlyIncome === 0 ? 1 : bankSnapshot.monthlyEMI / monthlyIncome;
     if (dti > 0.6) {
       score -= 80;
       reasons.push('Debt-to-income ratio above 60%');
@@ -80,19 +93,27 @@ export const computeScore = ({ bankSnapshot, bureauSnapshot }: ScoreInput): Scor
       score += 10;
     }
 
-    if (bankSnapshot.employmentMonths >= 48) {
-      score += 20;
-    } else if (bankSnapshot.employmentMonths >= 24) {
-      score += 10;
-    } else if (bankSnapshot.employmentMonths < 12) {
+    if (bankSnapshot.incomeVariancePct > 25) {
       score -= 30;
-      reasons.push('Short employment history');
+      reasons.push('Income volatility');
+    } else if (bankSnapshot.incomeVariancePct < 10) {
+      score += 10;
     }
 
-    if (bankSnapshot.delinquencies > 0) {
-      const delinquencyPenalty = Math.min(bankSnapshot.delinquencies * 25, 150);
-      score -= delinquencyPenalty;
-      reasons.push('Recent delinquencies');
+    if (bankSnapshot.avgBalance < monthlyIncome * 0.25) {
+      score -= 25;
+      reasons.push('Low average balance');
+    }
+
+    if (bankSnapshot.bouncedPaymentsLast90d > 0) {
+      const bouncePenalty = Math.min(bankSnapshot.bouncedPaymentsLast90d * 20, 100);
+      score -= bouncePenalty;
+      reasons.push('Recent bounced payments');
+    }
+
+    if (bankSnapshot.txnVelocityLast24h > 20) {
+      score -= 15;
+      reasons.push('High short-term transaction velocity');
     }
   } else {
     reasons.push('Missing bank data');

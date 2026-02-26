@@ -9,11 +9,15 @@
   "scripts": {
     "dev:api": "npm --workspace apps/api run dev",
     "dev:worker": "npm --workspace apps/worker run dev",
+    "dev:web": "npm --workspace apps/web run dev",
     "migrate": "node infra/migrate.js",
     "build": "npm run --workspaces --if-present build",
+    "build:web": "npm --workspace apps/web run build",
+    "preview:web": "npm --workspace apps/web run preview",
     "lint": "eslint . --ext .ts --max-warnings=0"
   },
   "dependencies": {
+    "@fastify/cors": "^9.0.1",
     "bullmq": "^5.7.0",
     "dotenv": "^16.4.5",
     "fastify": "^4.26.2",
