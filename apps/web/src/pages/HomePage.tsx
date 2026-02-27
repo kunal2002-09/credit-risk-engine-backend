@@ -64,6 +64,12 @@ const HomePage = () => {
 
   const emptyState = useMemo(() => !listLoading && applications.length === 0, [applications, listLoading]);
 
+  const handleView = async (id: string) => {
+    // Refresh list so the detail view lands on fresh data
+    await fetchApplications();
+    navigate(`/application/${id}`);
+  };
+
   return (
     <div className="container">
       <div className="card">
@@ -122,9 +128,7 @@ const HomePage = () => {
                       <td>{new Date(app.createdAt).toLocaleString()}</td>
                       <td>
                         <div className="actions">
-                          <button className="button secondary" onClick={() => navigate(`/application/${app.id}`)}>
-                            View
-                          </button>
+                          <button className="button secondary" onClick={() => void handleView(app.id)}>View</button>
                           <button
                             className="button secondary danger"
                             onClick={() => handleDelete(app.id)}

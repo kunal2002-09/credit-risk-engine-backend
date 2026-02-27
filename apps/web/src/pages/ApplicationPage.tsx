@@ -71,6 +71,12 @@ const ApplicationPage = () => {
     }
   }, [applicationId, navigate]);
 
+  useEffect(() => {
+    if (applicationId) {
+      void fetchScore();
+    }
+  }, [applicationId]);
+
   const updateNumber =
     <T extends Record<string, number>>(
       setter: Dispatch<SetStateAction<T>>,
