@@ -1,8 +1,14 @@
 import Redis from 'ioredis';
 import { env } from './env';
 
-export const redisConnection = new Redis({
-  host: env.redisHost,
-  port: env.redisPort,
-  maxRetriesPerRequest: null, // required by BullMQ for blocking commands
+const redisConnection = new Redis(env.redisUrl, {
+  maxRetriesPerRequest: null,
+  tls: env.redisUrl.startsWith('rediss://') ? {} : undefined,
 });
+
+redisConnection.on('error', (err) => {
+  // eslint-disable-next-line no-console
+  console.error('Redis error', err);
+});
+
+export { redisConnection };

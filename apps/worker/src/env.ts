@@ -6,19 +6,20 @@ dotenv.config({ path: envPath });
 
 type EnvConfig = {
   databaseUrl: string;
-  redisHost: string;
-  redisPort: number;
+  redisUrl: string;
 };
 
 const parseEnv = (): EnvConfig => {
-  const { DATABASE_URL, REDIS_HOST, REDIS_PORT } = process.env;
+  const { DATABASE_URL, REDIS_URL } = process.env;
   if (!DATABASE_URL) {
     throw new Error('DATABASE_URL is required');
   }
+  if (!REDIS_URL) {
+    throw new Error('REDIS_URL is required');
+  }
   return {
     databaseUrl: DATABASE_URL,
-    redisHost: REDIS_HOST ?? 'localhost',
-    redisPort: REDIS_PORT ? Number(REDIS_PORT) : 6379,
+    redisUrl: REDIS_URL,
   };
 };
 

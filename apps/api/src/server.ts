@@ -22,6 +22,10 @@ const buildServer = () => {
   app.register(postgresPlugin);
   app.register(redisPlugin);
   app.register(queuePlugin);
+
+  app.register(async (appInstance) => {
+    registerApplicationRoutes(appInstance);
+  });
   app.register(cors, {
     origin: [/^http:\/\/localhost(?::\d+)?$/],
     methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
@@ -30,7 +34,7 @@ const buildServer = () => {
 
   app.get('/health', async () => ({ status: 'ok' }));
 
-  registerApplicationRoutes(app);
+  // registerApplicationRoutes(app);
 
   return app;
 };
