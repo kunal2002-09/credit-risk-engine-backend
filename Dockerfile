@@ -20,8 +20,7 @@ RUN npm run --workspaces --if-present build
 FROM node:lts-alpine AS runner
 ENV NODE_ENV=production \
     PORT=3000 \
-    DATABASE_URL=postgresql://credit_risk_engine_user:O6a85GcA3y1X38nL9WElZk6JPvpwTF5A@dpg-d6gjdvi4d50c73eo0smg-a.oregon-postgres.render.com/credit_risk_engine?sslmode=require\
-    REDIS_URL=rediss://red-d6gl0f1aae7s73bepin0:yD63NrybcaTAXXhYHIklFY1sVF2fOiZI@oregon-keyvalue.render.com:6379 
+   
 WORKDIR /usr/src/app
 
 # Copy production node_modules (prune dev)
